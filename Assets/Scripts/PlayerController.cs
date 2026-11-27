@@ -10,9 +10,18 @@ public class PlayerController : MonoBehaviour
     float xInput;
     float yInput;
 
-    int score = 0;             // Player Current Score
-    public int winScore;       // Level Max Score
-    public GameObject winText; // Reference to Win Text
+    int score = 0;              // Player Current Score
+    public int winScore;        // Level Max Score
+    public GameObject winText;  // Reference to Win Text
+    int count = 0;              // Number of coins collected in the level
+    public GameObject GM;       // Object from Game Manager game object
+    GameManager gm;             // Object from GameManager Script
+    public GameObject loseText; // Reference to Lose Text
+
+    private void Awake()
+    {
+        gm = GM.GetComponent<GameManager>();
+    }
 
     private void FixedUpdate()
     {
@@ -23,6 +32,7 @@ public class PlayerController : MonoBehaviour
 
         if (transform.position.y < -5f)
         {
+            gm.saveHighScore();
             SceneManager.LoadScene("Level_1");
         }
     }
@@ -32,13 +42,36 @@ public class PlayerController : MonoBehaviour
         if (other.gameObject.tag == "coin")
         {
             score++;
+            gm.Score = score;
+            count++;
             other.gameObject.SetActive(false);
             // Destroy(other.gameObject);
+            gm.saveHighScore();
         }
-        if (score >= winScore)
+        if (count >= winScore)  // Level completed
         {
             winText.SetActive(true);
             gameObject.SetActive(false);
+            GameObject.FindGameObjectWithTag("enemy").SetActive(false);
+        }
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.tag == "enemy")
+        {
+            score--;
+
+            if (score < 0)
+            {
+                collision.gameObject.SetActive(false);
+                gameObject.SetActive(false);
+                loseText.SetActive(true);
+            }
+            else
+            {
+                gm.Score = score;
+            }
         }
     }
 }
