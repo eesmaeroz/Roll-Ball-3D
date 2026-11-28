@@ -21,6 +21,12 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         gm = GM.GetComponent<GameManager>();
+        score = GameData.levelStartScore;   // Önceki level'dan taşınan skor (Level 1'de 0)
+    }
+
+    private void Start()
+    {
+        gm.Score = score;
     }
 
     private void FixedUpdate()
@@ -33,7 +39,7 @@ public class PlayerController : MonoBehaviour
         if (transform.position.y < -5f)
         {
             gm.saveHighScore();
-            SceneManager.LoadScene("Level_1");
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
     }
 
@@ -53,6 +59,7 @@ public class PlayerController : MonoBehaviour
             winText.SetActive(true);
             gameObject.SetActive(false);
             GameObject.FindGameObjectWithTag("enemy").SetActive(false);
+            gm.LevelCompleted();   // 5 sn sonra sonraki level (skor taşınır)
         }
     }
 
@@ -67,6 +74,7 @@ public class PlayerController : MonoBehaviour
                 collision.gameObject.SetActive(false);
                 gameObject.SetActive(false);
                 loseText.SetActive(true);
+                gm.GameOver();     // 5 sn sonra Level 1, skor 0
             }
             else
             {
